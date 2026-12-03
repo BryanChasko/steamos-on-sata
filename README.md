@@ -1,12 +1,5 @@
 <p align="center">
-  <img src="assets/banner.jpg" alt="Buddy, a dark tabby with a white chest, sits on a workbench beside a desk lamp and an open PC with a SATA drive and a USB stick. Title: SteamOS on a SATA drive, the checklist." width="100%">
-</p>
-
-<h1 align="center">SteamOS on a SATA drive</h1>
-
-<p align="center">
-  Install Valve's SteamOS recovery image on a plain SATA SSD, get wired networking up on first boot,<br>
-  and dual-boot with Ubuntu so one command takes you to the couch.
+  <img src="assets/banner.jpg" alt="SteamOS on a SATA drive: install, first boot, dual boot. Buddy, a dark tabby with a white chest, sits on a workbench beside a desk lamp and an open PC with a SATA drive and a USB stick." width="100%">
 </p>
 
 <p align="center">
@@ -50,14 +43,22 @@ Different boards name things differently. The steps hold, but menu names and boo
 ## The route
 
 ```mermaid
-flowchart LR
-    A["Recovery stick<br/>UEFI entry"] --> B["lsblk<br/>find the target"]
-    B --> C["Edit<br/>repair_device.sh"]
-    C --> D["umount, then<br/>run from Konsole"]
-    D --> E["First boot<br/>start NetworkManager"]
-    E --> F["Games drive<br/>F4 to format"]
-    F --> G["steamos-boot<br/>from Ubuntu"]
-    G --> H(["Play"])
+flowchart TB
+    subgraph install["Install, from the recovery stick"]
+        direction LR
+        A["Boot the<br/>UEFI entry"] --> B["lsblk<br/>find the target"] --> C["Edit<br/>repair_device.sh"] --> D["umount, then<br/>run from Konsole"]
+    end
+    subgraph first["First boot"]
+        direction LR
+        E["Ctrl+Alt+F4<br/>start NetworkManager"] --> F["Games drive<br/>F4 to format"]
+    end
+    subgraph daily["Every day, from Ubuntu"]
+        direction LR
+        G["steamos-boot"] --> H(["Play"]) --> I["Power > Restart<br/>back to Ubuntu"]
+    end
+    install --> first --> daily
+    classDef play fill:#ff9900,stroke:#ff9900,color:#161d26
+    class H play
 ```
 
 ## The checklist
@@ -262,12 +263,13 @@ Plug the Ubuntu drive back in. In UEFI Setup, set Boot Option #1 to **Ubuntu** a
 
 ### Going to SteamOS: `steamos-boot`
 
-[`scripts/steamos-boot`](scripts/steamos-boot) sets a one-time `BootNext` and reboots. It never touches `BootOrder`, so the boot after that is Ubuntu again.
+[`scripts/steamos-boot`](scripts/steamos-boot) sets a one-time `BootNext` and reboots. It leaves `BootOrder` exactly as it found it, so the boot after that is Ubuntu again.
 
 ```bash
 # once: install it and put in your SteamOS esp PARTUUID
+git clone https://github.com/BryanChasko/steamos-on-sata.git && cd steamos-on-sata
 lsblk -o NAME,PARTLABEL,PARTUUID | grep esp
-install -m 755 scripts/steamos-boot ~/bin/steamos-boot
+install -D -m 755 scripts/steamos-boot ~/bin/steamos-boot
 $EDITOR ~/bin/steamos-boot            # set ESP_PARTUUID
 
 # every time you want to play
@@ -275,7 +277,7 @@ steamos-boot                          # set BootNext to SteamOS, then reboot
 steamos-boot --no-reboot              # set BootNext only, reboot when ready
 ```
 
-| Why it works this way                                             |                                                                                                   |
+| The catch                                                         | What the script does about it                                                                     |
 | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | Boot entry numbers are per machine and shift as disks come and go | The script finds SteamOS by its ESP **PARTUUID**, which survives drive letters moving             |
 | `efibootmgr -c` puts a new entry **first** in `BootOrder`         | The script saves `BootOrder` before creating its `SteamOS-disk` entry and restores it right after |
@@ -406,14 +408,14 @@ Both re-run themselves with `sudo` when needed. `steamos-boot` refuses to run un
 - [Valve: SteamOS Installation and Repair](https://help.steampowered.com/en/faqs/view/1EF1-670B-FF6C-4725)
 - [SteamOS community wiki](https://steamos.miraheze.org), including the SATA edit
 - [SteamOS partition layout](https://github.com/randombk/steamos-teardown/blob/HEAD/docs/partitions.md), randombk/steamos-teardown
-- [How I forked SteamOS for my living room PC](https://www.osnews.com/story/138172/how-i-forked-steamos-for-my-living-room-pc/), OSnews
+- [How I forked SteamOS for my living room PC](https://www.osnews.com/story/138172/how-i-forked-steamos-for-my-living-room-pc/), iliana etaoin, via OSnews
 - [louij2/steamos_custom_install](https://github.com/louij2/steamos_custom_install)
 - [DXVK](https://github.com/doitsujin/dxvk) and [VKD3D-Proton](https://github.com/HansKristian-Work/vkd3d-proton)
-- [Mesa 20.2 enables RADV ACO by default](https://www.phoronix.com/news/Mesa-20.2-RADV-ACO-Enabled), Phoronix
+- [RADV ACO in Mesa 20.2](https://www.phoronix.com/news/Mesa-20.2-RADV-ACO-Enabled), Phoronix
 - [efibootmgr(8)](https://man.archlinux.org/man/efibootmgr.8.en)
 
 ## License and credits
 
-The scripts are [MIT](LICENSE). The figures, the banner and the checklist are &copy; 2026 Bryan Chasko, all rights reserved. Buddy is my cat. Each figure is illustrated around real screenshots and photos from this install.
+The scripts are [MIT](LICENSE). The figures, the banner and the checklist are &copy; 2026 Bryan Chasko, all rights reserved. Buddy is my cat. Each figure is an illustration with real photos of the screens from this install set into it.
 
 This project is not affiliated with Valve. SteamOS, Steam and Proton are trademarks of Valve Corporation. Running SteamOS on unsupported hardware is at your own risk, and the installer erases the drive you point it at.
