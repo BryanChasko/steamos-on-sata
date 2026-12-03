@@ -28,9 +28,9 @@ Download the one-page checklist:
 
 **Before you install**
 
-- [ ] Unplug all drives except the SATA target + installer stick
+- [ ] Unplug all drives except SATA target + installer stick
 - [ ] Boot `UEFI: SanDisk, Partition 1`, not legacy USB
-- [ ] Run `lsblk` · write down the target letter
+- [ ] Run `lsblk` · write down target letter
 
 **Installer**
 
