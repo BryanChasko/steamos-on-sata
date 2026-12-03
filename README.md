@@ -43,14 +43,22 @@ Different boards name things differently. The steps hold, but menu names and boo
 ## The route
 
 ```mermaid
-flowchart LR
-    A["Recovery stick<br/>UEFI entry"] --> B["lsblk<br/>find the target"]
-    B --> C["Edit<br/>repair_device.sh"]
-    C --> D["umount, then<br/>run from Konsole"]
-    D --> E["First boot<br/>start NetworkManager"]
-    E --> F["Games drive<br/>F4 to format"]
-    F --> G["steamos-boot<br/>from Ubuntu"]
-    G --> H(["Play"])
+flowchart TB
+    subgraph install["Install, from the recovery stick"]
+        direction LR
+        A["Boot the<br/>UEFI entry"] --> B["lsblk<br/>find the target"] --> C["Edit<br/>repair_device.sh"] --> D["umount, then<br/>run from Konsole"]
+    end
+    subgraph first["First boot"]
+        direction LR
+        E["Ctrl+Alt+F4<br/>start NetworkManager"] --> F["Games drive<br/>F4 to format"]
+    end
+    subgraph daily["Every day, from Ubuntu"]
+        direction LR
+        G["steamos-boot"] --> H(["Play"]) --> I["Power > Restart<br/>back to Ubuntu"]
+    end
+    install --> first --> daily
+    classDef play fill:#ff9900,stroke:#ff9900,color:#161d26
+    class H play
 ```
 
 ## The checklist
