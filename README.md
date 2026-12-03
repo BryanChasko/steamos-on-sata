@@ -16,15 +16,12 @@ Companion files for the LinkedIn article. This repo holds the printable checklis
 - [8. Repair a half-finished install](#8-repair-a-half-finished-install)
 - [References](#references)
 
-> [!WARNING]
-> These commands erase disks. Unplug every drive you are not working on, identify the target by size, and check the drive letter again before each run. Boot entry numbers are per machine: read your own with `efibootmgr` instead of copying `0001`.
-
 ## Checklist
 
 Download the one-page checklist:
 
-- [PDF, US Letter](checklist/steamos-on-sata-checklist.pdf)
-- [PNG, 300 dpi](checklist/steamos-on-sata-checklist.png)
+- [PDF, US Letter](https://chasko-labs-nfl-bdb2027-webp.s3.us-east-2.amazonaws.com/webp/steamos-sata/linkedin/checklist/steamos-sata-checklist-letter.pdf)
+- [PNG, 300 dpi](https://chasko-labs-nfl-bdb2027-webp.s3.us-east-2.amazonaws.com/webp/steamos-sata/linkedin/checklist/steamos-sata-checklist-letter.png)
 
 **Before you install**
 
@@ -55,6 +52,9 @@ Download the one-page checklist:
 **Games**
 
 - [ ] Windows games → Proton · DXVK → DirectX 9/10/11 · VKD3D-Proton → DirectX 12 · Mesa RADV + ACO → Vulkan driver + shader compiler · AMD
+
+> [!WARNING]
+> These commands erase disks. Unplug every drive you are not working on, identify the target by size, and check the drive letter again before each run. Boot entry numbers are per machine: read your own with `efibootmgr` instead of copying `0001`.
 
 ## Scripts
 
@@ -188,10 +188,10 @@ To return to Ubuntu from SteamOS, use **Steam Menu > Power > Restart**. Ubuntu r
 
 ### Fast Boot and CMOS
 
-Fast Boot Ultra Fast is a deliberate choice on this board after the install. The cost is that UEFI Setup then takes a CMOS clear:
+Fast Boot Ultra Fast is a deliberate choice after the install. The cost is that UEFI Setup then takes a CMOS clear:
 
 1. Power off and unplug the power supply.
-2. Press `CLRCBTN1` on the ASRock X399 Phantom Gaming 6.
+2. Press the Clear CMOS button. On the ASRock X399 Phantom Gaming 6 it is labelled `CLRCBTN1`; other boards use a different button or jumper.
 3. Redo the boot order, and Fast Boot if desired.
 
 ## 8. Repair a half-finished install
