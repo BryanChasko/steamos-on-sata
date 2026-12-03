@@ -267,8 +267,9 @@ Plug the Ubuntu drive back in. In UEFI Setup, set Boot Option #1 to **Ubuntu** a
 
 ```bash
 # once: install it and put in your SteamOS esp PARTUUID
+git clone https://github.com/BryanChasko/steamos-on-sata.git && cd steamos-on-sata
 lsblk -o NAME,PARTLABEL,PARTUUID | grep esp
-install -m 755 scripts/steamos-boot ~/bin/steamos-boot
+install -D -m 755 scripts/steamos-boot ~/bin/steamos-boot
 $EDITOR ~/bin/steamos-boot            # set ESP_PARTUUID
 
 # every time you want to play
@@ -276,7 +277,7 @@ steamos-boot                          # set BootNext to SteamOS, then reboot
 steamos-boot --no-reboot              # set BootNext only, reboot when ready
 ```
 
-| Why it works this way                                             |                                                                                                   |
+| The catch                                                         | What the script does about it                                                                     |
 | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | Boot entry numbers are per machine and shift as disks come and go | The script finds SteamOS by its ESP **PARTUUID**, which survives drive letters moving             |
 | `efibootmgr -c` puts a new entry **first** in `BootOrder`         | The script saves `BootOrder` before creating its `SteamOS-disk` entry and restores it right after |
