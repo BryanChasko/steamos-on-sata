@@ -263,7 +263,7 @@ Plug the Ubuntu drive back in. In UEFI Setup, set Boot Option #1 to **Ubuntu** a
 
 ### Going to SteamOS: `steamos-boot`
 
-[`scripts/steamos-boot`](scripts/steamos-boot) sets a one-time `BootNext` and reboots. It never touches `BootOrder`, so the boot after that is Ubuntu again.
+[`scripts/steamos-boot`](scripts/steamos-boot) sets a one-time `BootNext` and reboots. It leaves `BootOrder` exactly as it found it, so the boot after that is Ubuntu again.
 
 ```bash
 # once: install it and put in your SteamOS esp PARTUUID
@@ -408,14 +408,14 @@ Both re-run themselves with `sudo` when needed. `steamos-boot` refuses to run un
 - [Valve: SteamOS Installation and Repair](https://help.steampowered.com/en/faqs/view/1EF1-670B-FF6C-4725)
 - [SteamOS community wiki](https://steamos.miraheze.org), including the SATA edit
 - [SteamOS partition layout](https://github.com/randombk/steamos-teardown/blob/HEAD/docs/partitions.md), randombk/steamos-teardown
-- [How I forked SteamOS for my living room PC](https://www.osnews.com/story/138172/how-i-forked-steamos-for-my-living-room-pc/), OSnews
+- [How I forked SteamOS for my living room PC](https://www.osnews.com/story/138172/how-i-forked-steamos-for-my-living-room-pc/), iliana etaoin, via OSnews
 - [louij2/steamos_custom_install](https://github.com/louij2/steamos_custom_install)
 - [DXVK](https://github.com/doitsujin/dxvk) and [VKD3D-Proton](https://github.com/HansKristian-Work/vkd3d-proton)
-- [Mesa 20.2 enables RADV ACO by default](https://www.phoronix.com/news/Mesa-20.2-RADV-ACO-Enabled), Phoronix
+- [RADV ACO in Mesa 20.2](https://www.phoronix.com/news/Mesa-20.2-RADV-ACO-Enabled), Phoronix
 - [efibootmgr(8)](https://man.archlinux.org/man/efibootmgr.8.en)
 
 ## License and credits
 
-The scripts are [MIT](LICENSE). The figures, the banner and the checklist are &copy; 2026 Bryan Chasko, all rights reserved. Buddy is my cat. Each figure is illustrated around real screenshots and photos from this install.
+The scripts are [MIT](LICENSE). The figures, the banner and the checklist are &copy; 2026 Bryan Chasko, all rights reserved. Buddy is my cat. Each figure is an illustration with real photos of the screens from this install set into it.
 
 This project is not affiliated with Valve. SteamOS, Steam and Proton are trademarks of Valve Corporation. Running SteamOS on unsupported hardware is at your own risk, and the installer erases the drive you point it at.

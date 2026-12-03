@@ -40,6 +40,10 @@ num=$(find_entry)
 if [ -z "$num" ]; then
   echo "creating $LABEL on $disk partition $partnum"
   order=$(efibootmgr | sed -n 's/^BootOrder: //p')
+  [ -n "$order" ] || {
+    echo "could not read BootOrder; not creating an entry" >&2
+    exit 1
+  }
   efibootmgr -c -d "$disk" -p "$partnum" -L "$LABEL" -l "$LOADER" >/dev/null
   # -c puts the new entry first in BootOrder. Restore the original so your default OS stays default.
   efibootmgr -o "$order" >/dev/null
