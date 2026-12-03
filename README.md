@@ -1,25 +1,8 @@
-<p align="center">
-  <img src="assets/banner.jpg" alt="SteamOS on a SATA drive: install, first boot, dual boot. Buddy, a dark tabby with a white chest, sits on a workbench beside a desk lamp and an open PC with a SATA drive and a USB stick." width="100%">
-</p>
+# SteamOS on a SATA drive
 
-<p align="center">
-  <img alt="SteamOS 3.8.10 Stable" src="https://img.shields.io/badge/SteamOS-3.8.10%20stable-1a9fff?style=flat-square&logo=steam&logoColor=white">
-  <img alt="SATA SSD" src="https://img.shields.io/badge/target-SATA%20SSD-ff9900?style=flat-square">
-  <img alt="dual boot with Ubuntu" src="https://img.shields.io/badge/dual%20boot-Ubuntu-e95420?style=flat-square&logo=ubuntu&logoColor=white">
-  <img alt="AMD" src="https://img.shields.io/badge/GPU-AMD%20%2B%20RADV-ed1c24?style=flat-square&logo=amd&logoColor=white">
-  <img alt="MIT license for scripts" src="https://img.shields.io/badge/scripts-MIT-3da639?style=flat-square">
-</p>
+Install Valve's SteamOS recovery image on a SATA SSD, start wired networking on first boot, and dual-boot with Ubuntu.
 
-<p align="center">
-  <a href="#the-checklist"><b>Checklist</b></a> &nbsp;&middot;&nbsp;
-  <a href="#1-spawn-boot-the-stick"><b>Install</b></a> &nbsp;&middot;&nbsp;
-  <a href="#5-unlock-no-networks-found"><b>First boot</b></a> &nbsp;&middot;&nbsp;
-  <a href="#7-fast-travel-dual-boot-with-ubuntu"><b>Dual boot</b></a> &nbsp;&middot;&nbsp;
-  <a href="#side-quest-the-install-stopped-halfway"><b>Recovery</b></a> &nbsp;&middot;&nbsp;
-  <a href="#scripts"><b>Scripts</b></a>
-</p>
-
----
+[Checklist](#the-checklist) · [Install](#1-boot-the-installer) · [First boot](#5-fix-no-networks-found) · [Dual boot](#7-dual-boot-with-ubuntu) · [Recovery](#recovery-the-install-stopped-halfway) · [Scripts](#scripts)
 
 Valve's recovery installer assumes the Steam Deck's NVMe drive. On a SATA SSD it fails with `/dev/nvme0n1 does not exist`. Three edits to one script fix that, and a few more steps make the result pleasant to live with. This repo is the companion to my write-up of the build. It holds the steps, the printable checklist and the scripts.
 
@@ -54,22 +37,14 @@ flowchart TB
     end
     subgraph daily["Every day, from Ubuntu"]
         direction LR
-        G["steamos-boot"] --> H(["Play"]) --> I["Power > Restart<br/>back to Ubuntu"]
+        G["steamos-boot"] --> H(["SteamOS"]) --> I["Power > Restart<br/>back to Ubuntu"]
     end
     install --> first --> daily
-    classDef play fill:#ff9900,stroke:#ff9900,color:#161d26
-    class H play
 ```
 
 ## The checklist
 
-<table>
-<tr>
-<td width="38%" valign="top">
-<a href="checklist/steamos-on-sata-checklist.pdf"><img src="checklist/steamos-on-sata-checklist-preview.jpg" alt="Printable one-page checklist: SteamOS on a SATA drive, with sections for before you install, the installer, first boot, dual boot with Ubuntu, BIOS and games." width="100%"></a>
-<p align="center"><a href="checklist/steamos-on-sata-checklist.pdf"><b>PDF, US Letter</b></a> &middot; <a href="checklist/steamos-on-sata-checklist.png">PNG, 300 dpi</a></p>
-</td>
-<td valign="top">
+Download: [PDF, US Letter](checklist/steamos-on-sata-checklist.pdf) · [PNG, 300 dpi](checklist/steamos-on-sata-checklist.png)
 
 Print it and keep it next to the machine. Every command on it is explained below.
 
@@ -95,10 +70,6 @@ Print it and keep it next to the machine. Every command on it is explained below
 - [ ] Manual fallback: read your number off `efibootmgr`, then `sudo efibootmgr -n XXXX && sudo reboot`
 - [ ] Back to Ubuntu: Steam Menu > Power > Restart
 
-</td>
-</tr>
-</table>
-
 ---
 
 ## 0. Before you start
@@ -114,11 +85,7 @@ Once the stick has booted, confirm the machine is in UEFI mode. The folder must 
 ls /sys/firmware/efi/efivars | head
 ```
 
-## 1. Spawn: boot the stick
-
-<p align="center">
-  <img src="assets/figures/spawn.gif" alt="A blue-teal corridor where a round steel vault door has swung open, Buddy sitting on the floor grate in the doorway. A rusty wall monitor shows the ASRock Boot Option #1 picker with UEFI: SanDisk, Partition 1 highlighted." width="88%">
-</p>
+## 1. Boot the installer
 
 Open the firmware boot menu (`Del` or `F11` on ASRock) and pick the **UEFI** entry for the stick, here `UEFI: SanDisk, Partition 1`.
 
@@ -127,11 +94,7 @@ Open the firmware boot menu (`Del` or `F11` on ASRock) and pick the **UEFI** ent
 
 The recovery desktop offers four options. Do not click **Wipe Device & Install SteamOS** yet, because the script behind it still targets NVMe.
 
-## 2. Quest: find your disk
-
-<p align="center">
-  <img src="assets/figures/quest.gif" alt="Buddy sits on a rock under a ringed planet. In the sky floats the repair_reimage konsole reporting /dev/nvme0n1 does not exist; lower right, lsblk shows sda 223.6G." width="88%">
-</p>
+## 2. Find the target disk
 
 Drive letters depend on what is plugged in. Open the recovery terminal and list the block devices:
 
@@ -141,11 +104,7 @@ lsblk
 
 Identify the target by size and type, and **write the letter down**. On my machine the target was `sda` at 223.6 G (the PNY), and the stick was `sdb` at 114.6 G with five mounted partitions. If you plug in another drive, the letters shift.
 
-## 3. Boss: point the installer at SATA
-
-<p align="center">
-  <img src="assets/figures/boss.gif" alt="A starship bridge in amber light, Buddy facing a towering machine sentinel. Floating Kate editor panels show repair_device.sh with DISK=/dev/sda and DISK_SUFFIX=, and the sanitize_all function the edit skips." width="88%">
-</p>
+## 3. Edit the installer for SATA
 
 The installer is `~/tools/repair_device.sh`. Make three edits:
 
@@ -173,11 +132,7 @@ grep -n '^DISK' ~/tools/repair_device.sh
 > [!IMPORTANT]
 > The output must show `DISK=` with your `lsblk` target and an empty `DISK_SUFFIX=`. Stop if it does not. An install that aborts before the bootloader step leaves SteamOS partitions with no EFI files. My first attempt ended that way, with a system that lost its games on every restart.
 
-## 4. Save point: run it from Konsole
-
-<p align="center">
-  <img src="assets/figures/savepoint.gif" alt="Buddy keeps watch by a campfire in a moonlit clearing. Two framed windows show the Wipe Device and Install SteamOS confirmation over repair_device.sh, and the Action Successful dialog reading Reimaging complete." width="88%">
-</p>
+## 4. Run the installer from Konsole
 
 The desktop shortcut closes its window the moment the script exits, so any error vanishes before you can read it. Run the installer from Konsole (`Ctrl+Alt+T`) instead:
 
@@ -210,10 +165,6 @@ SteamOS auto-mounted partitions on the target, so `sfdisk` refused to repartitio
 
 <br>
 
-<p align="center">
-  <img src="assets/figures/partitions.gif" alt="SteamOS 8-partition A/B layout: esp 256M, efi-A and efi-B 64M, rootfs-A and rootfs-B 5G, var-A and var-B 256M, and a shared home filling the rest." width="88%">
-</p>
-
 SteamOS uses an A/B layout: two copies of the OS take turns receiving updates, so a bad update leaves the other slot to fall back on. Both slots share one EFI partition and one home partition. Several partitions are the same size, so identify them by `PARTLABEL`, which never repeats.
 
 | #   | PARTLABEL              | Size      | Holds                |
@@ -226,11 +177,7 @@ SteamOS uses an A/B layout: two copies of the OS take turns receiving updates, s
 
 </details>
 
-## 5. Unlock: "No networks found"
-
-<p align="center">
-  <img src="assets/figures/unlock.gif" alt="Buddy walks across a mossy rock below a lookout tower at dusk. Two glass panes show the SteamOS setup screen reading No networks found, and the tty4 terminal running systemctl start NetworkManager." width="88%">
-</p>
+## 5. Fix "No networks found"
 
 On a wired-only machine, first boot can claim there are no networks while the link light is green. NetworkManager had not started during setup. Start it from a virtual console:
 
@@ -246,18 +193,14 @@ On a wired-only machine, first boot can claim there are no networks while the li
 
 "Wired connection" shows up already checked, and setup continues. I saw this on my machine and have not tested other wired-only builds.
 
-## 6. Loot: give the games their own drive
+## 6. Format the games drive
 
 In **Steam Menu > Settings > Storage**, select the second SATA drive and press `F4` to format it. When it finishes, star it as the default install location.
 
 > [!WARNING]
 > This is the second drive you erase. Check the model string first. Mine was listed as `MKNSSDRE500GB` and came back as `games_MKN_500gb_ssd` with 457.4 GB free.
 
-## 7. Fast travel: dual-boot with Ubuntu
-
-<p align="center">
-  <img src="assets/figures/fasttravel.gif" alt="Buddy steps out of a glowing blue portal in a white test chamber. Wall monitors show the ASRock boot tab with Ubuntu as Boot Option #1 and SteamOS as #2, and the Ubuntu terminal running efibootmgr -n 0001 and reboot." width="88%">
-</p>
+## 7. Dual-boot with Ubuntu
 
 Plug the Ubuntu drive back in. In UEFI Setup, set Boot Option #1 to **Ubuntu** and #2 to **SteamOS**, so the machine wakes up in Ubuntu by default.
 
@@ -294,7 +237,7 @@ sudo efibootmgr -n XXXX && sudo reboot  # XXXX is that number
 ```
 
 > [!CAUTION]
-> Do not copy `0001` blindly. It was the SteamOS number on my machine only. No SteamOS entry in the listing at all? See the [side quest](#side-quest-the-install-stopped-halfway).
+> Do not copy `0001` blindly. It was the SteamOS number on my machine only. No SteamOS entry in the listing at all? See the [recovery section](#recovery-the-install-stopped-halfway).
 
 </details>
 
@@ -311,10 +254,6 @@ With `BootNext` handling the switch from inside the running OS, you never need t
 
 <br>
 
-<p align="center">
-  <img src="assets/figures/clear-cmos.gif" alt="Annotated close-up of the X399 Phantom Gaming 6 lower edge: RESET RSTBTN1, POWER PWRBTN1, and CLEAR CMOS CLRCBTN1 by the front-panel wires." width="88%">
-</p>
-
 1. Power off.
 2. Unplug the power supply. The button does nothing while the board has standby power.
 3. Press `CLRCBTN1`, the small button by the front-panel wires, next to `RSTBTN1` and `PWRBTN1`.
@@ -322,11 +261,7 @@ With `BootNext` handling the switch from inside the running OS, you never need t
 
 </details>
 
-## 8. Play
-
-<p align="center">
-  <img src="assets/figures/play.gif" alt="Buddy sleeps on a round table on a rooftop terrace at dusk. Across the street a billboard shows the SteamOS home with Recent Games, and a sign on the tower shows the Steam Game Collector panel: 253 games." width="88%">
-</p>
+## 8. Run Windows games through Proton
 
 Windows games run through **Proton**, which translates DirectX to Vulkan:
 
@@ -340,7 +275,7 @@ Expect some stutter on a game's first launch while the shader cache fills. It se
 
 ---
 
-## Side quest: the install stopped halfway
+## Recovery: the install stopped halfway
 
 Skip this if SteamOS boots. It covers SteamOS partitions with no bootloader files, which is also why a machine can have no SteamOS boot entry.
 
@@ -385,7 +320,7 @@ Rerun the finalize step inside a chroot and keep whatever error it prints:
 sudo steamos-chroot --disk "$DISK" --partset A --no-overlay -- steamos-finalize-install
 ```
 
-I pieced this command together from documented parts. It is not a Valve recipe. What got me out in the end was unmounting and running a clean full rerun ([step 4](#4-save-point-run-it-from-konsole)).
+I pieced this command together from documented parts. It is not a Valve recipe. What got me out in the end was unmounting and running a clean full rerun ([step 4](#4-run-the-installer-from-konsole)).
 
 </details>
 
@@ -416,6 +351,6 @@ Both re-run themselves with `sudo` when needed. `steamos-boot` refuses to run un
 
 ## License and credits
 
-The scripts are [MIT](LICENSE). The figures, the banner and the checklist are &copy; 2026 Bryan Chasko, all rights reserved. Buddy is my cat. Each figure is an illustration with real photos of the screens from this install set into it.
+The scripts are [MIT](LICENSE). The checklist design is &copy; 2026 Bryan Chasko, all rights reserved.
 
 This project is not affiliated with Valve. SteamOS, Steam and Proton are trademarks of Valve Corporation. Running SteamOS on unsupported hardware is at your own risk, and the installer erases the drive you point it at.
