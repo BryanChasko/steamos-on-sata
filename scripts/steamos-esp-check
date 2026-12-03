@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+# steamos-esp-check: read-only look at a SteamOS drive that will not boot.
+#
+# Mounts partitions 1 to 3 read-only, checks for the bootloader files a finished install
+# has, and lists the UEFI boot entries. Writes nothing to the disk.
+#
+# usage: steamos-esp-check /dev/sdX
+set -euo pipefail
+
+DISK="${1:-}"
+[ -b "$DISK" ] || {
+  echo "usage: $0 /dev/sdX   (the SteamOS drive, from lsblk)" >&2
+  exit 2
+}
+[ "$EUID" -eq 0 ] || exec sudo "$0" "$@"
+
+lsblk -o NAME,SIZE,FSTYPE,LABEL,PARTLABEL,PARTUUID "$DISK"
+echo
+
+work=$(mktemp -d)
+cleanup() {
+  for m in esp efia efib; do umount "$work/$m" 2>/dev/null || true; done
+  rm -rf "$work"
+}
+trap cleanup EXIT
+
+missing=0
+check() { # partition number, mount name, files expected on it
+  local n=$1 name=$2
+  shift 2
+  mkdir -p "$work/$name"
+  if ! mount -o ro "${DISK}${n}" "$work/$name" 2>/dev/null; then
+    echo "MISSING  partition ${n} ($name) did not mount"
+    missing=1
+    return
+  fi
+  for f in "$@"; do # a path, or */name to search anywhere. vfat is case-insensitive, so match that way
+    hit=$(find "$work/$name" -ipath "$work/$name/$f" -print -quit 2>/dev/null)
+    if [ -n "$hit" ]; then
+      echo "ok       ${n}:${hit#"$work/$name"}"
+    else
+      echo "MISSING  ${n}:/$f"
+      missing=1
+    fi
+  done
+}
+
+check 1 esp EFI/BOOT/BOOTX64.EFI EFI/steamos/steamcl.efi
+check 2 efia EFI/steamos/grubx64.efi '*/grub.cfg'
+check 3 efib EFI/steamos/grubx64.efi '*/grub.cfg'
+
+echo
+efibootmgr -v
+
+echo
+if [ "$missing" -eq 0 ]; then
+  echo "bootloader files are present. no SteamOS entry above? create one (see README, recovery)."
+else
+  echo "bootloader files are missing. rerun the finalize step (see README, recovery)."
+fi

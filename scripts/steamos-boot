@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# steamos-boot: one-time boot into SteamOS from Ubuntu. No keyboard, no firmware menu.
+#
+# Finds the SteamOS EFI partition by PARTUUID, creates a disk-backed UEFI entry if one is
+# missing, sets BootNext to it and reboots. BootOrder is never changed, so the boot after
+# this one lands back on your default OS.
+#
+# usage: steamos-boot [--no-reboot]
+#
+# setup, once: put your own SteamOS ESP PARTUUID below. Find it with
+#   lsblk -o NAME,PARTLABEL,PARTUUID | grep esp
+set -euo pipefail
+
+LABEL="SteamOS-disk"
+# PARTUUID of the SteamOS esp partition (partition 1 of the SteamOS drive).
+# It survives drive letters changing when you plug disks in or out.
+ESP_PARTUUID="00000000-0000-0000-0000-000000000000"
+LOADER='\EFI\steamos\steamcl.efi'
+
+if [ "$ESP_PARTUUID" = "00000000-0000-0000-0000-000000000000" ]; then
+  echo "edit ESP_PARTUUID in $0 first. find yours with: lsblk -o NAME,PARTLABEL,PARTUUID | grep esp" >&2
+  exit 2
+fi
+
+[ "$EUID" -eq 0 ] || exec sudo "$0" "$@"
+
+part=$(blkid -t PARTUUID="$ESP_PARTUUID" -o device || true)
+[ -n "$part" ] || {
+  echo "steamos esp not found (partuuid $ESP_PARTUUID). is the drive plugged in?" >&2
+  exit 1
+}
+disk="/dev/$(lsblk -no PKNAME "$part")"
+partnum=$(cat "/sys/class/block/$(basename "$part")/partition")
+
+find_entry() {
+  efibootmgr | grep -E "^Boot[0-9A-F]{4}\*? ${LABEL}([[:space:]]|$)" | head -n1 | sed -E 's/^Boot([0-9A-F]{4}).*/\1/' || true
+}
+
+num=$(find_entry)
+if [ -z "$num" ]; then
+  echo "creating $LABEL on $disk partition $partnum"
+  order=$(efibootmgr | sed -n 's/^BootOrder: //p')
+  efibootmgr -c -d "$disk" -p "$partnum" -L "$LABEL" -l "$LOADER" >/dev/null
+  # -c puts the new entry first in BootOrder. Restore the original so your default OS stays default.
+  efibootmgr -o "$order" >/dev/null
+  num=$(find_entry)
+  [ -n "$num" ] || {
+    echo "entry creation failed" >&2
+    exit 1
+  }
+fi
+
+efibootmgr -n "$num" >/dev/null
+echo "BootNext set to $num ($LABEL). BootOrder unchanged:"
+efibootmgr | grep -E '^(BootNext|BootOrder)'
+
+if [ "${1:-}" = "--no-reboot" ]; then
+  echo "not rebooting. run: sudo systemctl reboot"
+else
+  echo "rebooting into steamos"
+  systemctl reboot
+fi
