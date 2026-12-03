@@ -1,12 +1,5 @@
 <p align="center">
-  <img src="assets/banner.jpg" alt="Buddy, a dark tabby with a white chest, sits on a workbench beside a desk lamp and an open PC with a SATA drive and a USB stick. Title: SteamOS on a SATA drive, the checklist." width="100%">
-</p>
-
-<h1 align="center">SteamOS on a SATA drive</h1>
-
-<p align="center">
-  Install Valve's SteamOS recovery image on a plain SATA SSD, get wired networking up on first boot,<br>
-  and dual-boot with Ubuntu so one command takes you to the couch.
+  <img src="assets/banner.jpg" alt="SteamOS on a SATA drive: install, first boot, dual boot. Buddy, a dark tabby with a white chest, sits on a workbench beside a desk lamp and an open PC with a SATA drive and a USB stick." width="100%">
 </p>
 
 <p align="center">
