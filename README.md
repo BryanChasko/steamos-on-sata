@@ -73,7 +73,7 @@ Boot the recovery stick from its UEFI entry, then check that EFI variables are a
 ls /sys/firmware/efi/efivars | head
 ```
 
-On the ASRock board used for the article, the working entry was `UEFI: SanDisk, Partition 1`. The legacy `USB: SanDisk` entry stopped at "Reboot and Select proper Boot device."
+Use the UEFI entry for the stick. The legacy entry can stop at "Reboot and Select proper Boot device."
 
 ## 2. Identify the target disk
 
@@ -81,7 +81,7 @@ On the ASRock board used for the article, the working entry was `UEFI: SanDisk, 
 lsblk
 ```
 
-Identify the SATA target by size and write down its letter. Drive letters move when disks are added or removed. On the article machine, the target was `sda` at 223.6 GB; the installer stick was `sdb` at 114.6 GB with five mounted partitions.
+Identify the SATA target by size and write down its letter. Drive letters move when disks are added or removed.
 
 ## 3. Edit the installer for SATA
 
@@ -245,7 +245,7 @@ If the bootloader files are missing:
 sudo steamos-chroot --disk "$DISK" --partset A --no-overlay -- steamos-finalize-install
 ```
 
-Keep the error output. This command was assembled from documented parts rather than supplied as a Valve recipe. A clean full rerun after unmounting is what resolved the article install.
+Keep the error output. This command was assembled from documented parts rather than supplied as a Valve recipe.
 
 ## References
 
