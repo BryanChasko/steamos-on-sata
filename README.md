@@ -18,10 +18,14 @@ Companion files for the LinkedIn article. This repo holds the printable checklis
 
 ## Checklist
 
-Download the one-page checklist:
+<p align="center">
+  <a href="https://chasko-labs-nfl-bdb2027-webp.s3.us-east-2.amazonaws.com/webp/steamos-sata/linkedin/checklist/steamos-sata-checklist-letter.pdf"><img src="assets/checklist-thumbnail.png" alt="One-page SteamOS on a SATA drive checklist: Buddy at a workbench under a lamp in the header, with six numbered sections for install, first boot, dual boot, BIOS and games." width="420"></a>
+</p>
 
-- [PDF, US Letter](https://chasko-labs-nfl-bdb2027-webp.s3.us-east-2.amazonaws.com/webp/steamos-sata/linkedin/checklist/steamos-sata-checklist-letter.pdf)
-- [PNG, 300 dpi](https://chasko-labs-nfl-bdb2027-webp.s3.us-east-2.amazonaws.com/webp/steamos-sata/linkedin/checklist/steamos-sata-checklist-letter.png)
+<p align="center">
+  <a href="https://chasko-labs-nfl-bdb2027-webp.s3.us-east-2.amazonaws.com/webp/steamos-sata/linkedin/checklist/steamos-sata-checklist-letter.pdf">PDF, US Letter</a> &middot;
+  <a href="https://chasko-labs-nfl-bdb2027-webp.s3.us-east-2.amazonaws.com/webp/steamos-sata/linkedin/checklist/steamos-sata-checklist-letter.png">PNG, 300 dpi</a>
+</p>
 
 **Before you install**
 
