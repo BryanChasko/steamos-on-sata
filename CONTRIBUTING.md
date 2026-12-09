@@ -77,7 +77,7 @@ the same in every repo, for people and agents:
 
 ## commands for this repo
 
-- deploy step in the README, run it only when the task says deploy: `systemctl start NetworkManager` (README.md:152)
+- may change a live system, documented in the README; run it only when the task asks for that change: `systemctl start NetworkManager` (README.md:152)
 - documented in the README, run it when the task needs it: `git clone https://github.com/BryanChasko/steamos-on-sata.git` (README.md:176)
 - the README and other docs in this repo may name more commands than this list. read the section that matches the task before running one
 - where this repo's README, AGENTS.md or other docs set a stricter rule (a human approval before merge, a release step, a protected file), that rule wins over this file
