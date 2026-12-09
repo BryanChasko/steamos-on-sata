@@ -1,6 +1,8 @@
 # SteamOS on a SATA drive: appendix and checklist
 
-Companion files for the LinkedIn article. This repo holds the printable checklist, the full commands and scripts, and the references. The article carries the story and its figures; the GIFs are not published here.
+<p align="center"><strong><a href="https://www.linkedin.com/feed/update/urn:li:activity:7534403265720115200/">Read the full story on LinkedIn</a></strong></p>
+
+Companion files for the [LinkedIn article](https://www.linkedin.com/feed/update/urn:li:activity:7534403265720115200/). This repo holds the printable checklist, the full commands and scripts, and the references. The article carries the story and its figures; the GIFs are not published here.
 
 ## Contents
 
@@ -15,6 +17,7 @@ Companion files for the LinkedIn article. This repo holds the printable checklis
 - [7. Boot SteamOS once from Ubuntu](#7-boot-steamos-once-from-ubuntu)
 - [8. Repair a half-finished install](#8-repair-a-half-finished-install)
 - [References](#references)
+- [The article](#the-article)
 
 ## Checklist
 
@@ -253,6 +256,7 @@ Keep the error output. This command was assembled from documented parts rather t
 
 ## References
 
+- [The LinkedIn article](https://www.linkedin.com/feed/update/urn:li:activity:7534403265720115200/), the story this repo accompanies
 - [Valve: SteamOS Installation and Repair](https://help.steampowered.com/en/faqs/view/1EF1-670B-FF6C-4725)
 - [SteamOS community wiki](https://steamos.miraheze.org), including the SATA edit
 - [SteamOS partition layout](https://github.com/randombk/steamos-teardown/blob/HEAD/docs/partitions.md), randombk/steamos-teardown
@@ -262,6 +266,10 @@ Keep the error output. This command was assembled from documented parts rather t
 - [VKD3D-Proton](https://github.com/HansKristian-Work/vkd3d-proton)
 - [RADV ACO in Mesa 20.2](https://www.phoronix.com/news/Mesa-20.2-RADV-ACO-Enabled), Phoronix
 - [efibootmgr(8)](https://man.archlinux.org/man/efibootmgr.8.en)
+
+## The article
+
+The story behind these steps, with its figures, is on [LinkedIn](https://www.linkedin.com/feed/update/urn:li:activity:7534403265720115200/). Comments and questions are welcome there.
 
 ## License
 
