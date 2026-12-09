@@ -1,5 +1,7 @@
 # SteamOS on a SATA drive: appendix and checklist
 
+Contributor rules and the command list: [CONTRIBUTING.md](CONTRIBUTING.md).
+
 <p align="center"><strong><a href="https://www.linkedin.com/feed/update/urn:li:activity:7534403265720115200/">Read the full story on LinkedIn</a></strong></p>
 
 Companion files for the [LinkedIn article](https://www.linkedin.com/feed/update/urn:li:activity:7534403265720115200/). This repo holds the printable checklist, the full commands and scripts, and the references. The article carries the story and its figures; the GIFs are not published here.
